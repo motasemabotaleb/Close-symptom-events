@@ -1,0 +1,25 @@
+#!/bin/bash
+
+read -p "Enter Incident Number: " incident
+
+ticket_status_value=$(awk -v inc="$incident" '$1==inc {print $2}' ticket_status)
+
+if [ -z "$ticket_status_value" ]
+then
+    echo "Incident Number $incident does not exist"
+    exit 1
+fi
+
+event=$(awk -v inc="$incident" '$1==inc {print $2}' events_tickets.txt)
+
+if [ "$ticket_status_value" = "opened" ]
+then
+    echo "Event ID: $event"
+    echo "Status: still open"
+else
+    echo "$event closed" > new_events_status.txt
+    echo "Event ID: $event"
+    echo "Status: closed"
+    echo "File new_events_status.txt created successfully"
+fi
+
